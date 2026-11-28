@@ -1,1 +1,10 @@
-google-generativeai==0.8.3
+# Minimal, provider-agnostic requirements (Option B · 2026)
+#
+# problemSet/llm_client.py uses Python's standard library (urllib) so any
+# OpenAI-compatible API (Groq, OpenRouter, Together, OpenAI, local Ollama)
+# or Google AI Studio (Gemini REST) works without extra LLM SDK packages.
+#
+# Optional packages for the held-out LiveCodeBench loader & Week 5 plots:
+pyarrow>=14.0.0
+matplotlib>=3.8.0
+python-dotenv>=1.0.0

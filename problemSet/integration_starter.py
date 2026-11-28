@@ -25,12 +25,13 @@
 import time
 
 from pipeline import (
-    PROBLEMS, BLOCK_MARKER,
-    coder, refine, retry_loop, save_report,
+    PROBLEMS, BLOCK_MARKER, DEBUG_MODE, DEBUG_SUITE,
+    coder, refine, retry_loop, best_of_n, get_api_calls, save_report,
 )
 
-# Which problems to run. Add 10 once your peer-authored problem is loaded.
-SUITE = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+# Which problems to run. Flip DEBUG_MODE = True in pipeline.py during dev
+# to run only DEBUG_SUITE and save API calls (CS329A HW2/HW3 habit).
+SUITE = DEBUG_SUITE if DEBUG_MODE else [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 
 def integrate_one(problem_id: int) -> dict:
@@ -43,6 +44,7 @@ def integrate_one(problem_id: int) -> dict:
     print(f"\n  Problem {problem_id}: {title}")
 
     t_start = time.time()
+    calls_before = get_api_calls()
 
     # TODO 1 ──────────────────────────────────────────────────
     # Run the Coder phase. Call coder(problem_id) and store the
@@ -53,13 +55,11 @@ def integrate_one(problem_id: int) -> dict:
     #
     # YOUR CODE HERE
 
-    # TODO 2 ──────────────────────────────────────────────────
-    # If initial['score'] < 1.0, run the Refiner OR the retry loop:
-    #   - If the initial code has block markers, call refine(...)
-    #   - Otherwise, call retry_loop(...)
-    #
-    # Tip: count BLOCK_MARKER matches in initial['code'].
-    # If >= 2 markers found → refine. Otherwise → retry_loop.
+    # TODO 2 — DYNAMIC COMPLEXITY ROUTING (CS329A HW3 Part 3) ─
+    # Don't waste API calls on problems that already pass!
+    #   - If initial['score'] >= 1.0 → stop (phase_used = "none")
+    #   - Else if initial['code'] has >= 2 BLOCK_MARKER matches → refine(...)
+    #   - Else → retry_loop(...) (or try best_of_n(...) for comparison)
     #
     # Print the final score after this phase.
     #
@@ -71,7 +71,8 @@ def integrate_one(problem_id: int) -> dict:
     #   - title
     #   - initial_score
     #   - final_score
-    #   - phase_used         ("refiner" or "retry" or "none")
+    #   - phase_used         ("refiner", "retry", "best_of_n", or "none")
+    #   - api_calls          (use get_api_calls() - calls_before)
     #   - duration_seconds   (use time.time() - t_start)
     #
     # YOUR CODE HERE

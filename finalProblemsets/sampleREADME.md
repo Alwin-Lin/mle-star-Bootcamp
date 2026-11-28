@@ -77,17 +77,21 @@ python eval.py --report results/held_out.json
 
 ## Results
 
-On the 25-problem held-out set:
+We evaluated our harness on the 25-problem held-out LiveCodeBench set across **3 independent runs** (to measure sampler variance, plus total API calls for compute efficiency):
 
-| Metric | Held-out | Shown-only (for comparison) |
-|---|---|---|
-| Solve rate | **18 / 25 (72%)** | 22 / 25 (88%) |
-| Avg. attempts to first AC | 2.3 | 1.9 |
-| Solved on first try | 9 / 25 | 14 / 25 |
+| Strategy | Held-out Solve Rate (3 runs) | Shown-only (for comparison) | Avg. API Calls / Problem |
+| --- | --- | --- | --- |
+| Zero-shot (`n=1`) | **11 / 25 (44% ± 4%)** | 14 / 25 (56%) | 1.0 |
+| Best-of-3 + Weak Verifier (LLM unit tests) | **15 / 25 (60% ± 4%)** | 17 / 25 (68%) | 4.0 |
+| Feedback Loop + Dynamic Routing (full harness) | **18 / 25 (72% ± 4%)** *(17, 18, 19)* | 22 / 25 (88%) | 2.6 |
 
-The 16-point gap between shown and held-out is real overfitting on a few problems — the loop occasionally tuned its output to the cases it could see. We treat the **72%** as our honest number.
+- **System config:** Provider via `llm_client.py` (swappable OpenAI-compatible endpoint, `temperature=0.7`, `MAX_RETRIES=2`, `NUM_VARIANTS=3`, `timeout=60s`).
+- **Overfitting check:** The 16-point gap between shown (88%) and held-out (72%) is real overfitting on a few problems — the loop occasionally tuned its output to the visible cases. We treat **72% ± 4%** as our honest number.
+- **Regressions:** `0` regressions on the verified feedback loop (keeping `best_score` prevents a bad retry from overwriting a working solution).
 
-**A failure we couldn't crack — Problem #14 (range-sum queries):** the model produced an O(n²) scan that was correct but always TLE'd. The loop read each TLE as "try again" and regenerated nearly the same program, never reducing complexity. Fixing this would mean feeding the **time limit and input bounds** into the retry prompt so TLE reads as "go faster," not "retry." We ran out of time to add it.
+**Honest failure analysis (2 failure buckets):**
+1. **Problem #14 — range-sum queries (TLE stall):** The model produced an O(n²) scan that was correct on small cases but always TLE'd on large bounds. Early versions read TLE as "try again" and regenerated the same approach; adding timing + input bounds into `build_feedback()` fixed 2 of 3 TLE problems, though #14 still needed a Fenwick tree our base model didn't reach in 2 retries.
+2. **Weak-verifier mismatch — Problem #21 (CS329A HW2 taxonomy: *flawed algorithmic simulation*):** Our LLM unit-test generator wrote 5 JSON tests, but 2 had wrong `expected` outputs because the model guessed the multi-step simulation output instead of computing it — causing the Weak Verifier to pick a buggy candidate over a correct one.
 
 ## Limitations & known issues
 

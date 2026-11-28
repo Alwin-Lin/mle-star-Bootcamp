@@ -24,16 +24,16 @@
 import time
 
 from pipeline import (
-    PROBLEMS, BLOCK_MARKER,
-    coder, refine, retry_loop, save_report,
+    PROBLEMS, BLOCK_MARKER, DEBUG_MODE, DEBUG_SUITE,
+    coder, refine, retry_loop, get_api_calls, save_report,
 )
 
-SUITE = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+SUITE = DEBUG_SUITE if DEBUG_MODE else [1, 2, 3, 4, 5, 6, 7, 8, 9]
 # Include 10 here when peer-authored problem is loaded:
 # SUITE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 
-# ── The integration ───────────────────────────────────────────
+# ── The integration (Dynamic Complexity Routing · CS329A HW3) ─
 
 def integrate_one(problem_id: int) -> dict:
     title = PROBLEMS[problem_id]["title"]
@@ -42,8 +42,9 @@ def integrate_one(problem_id: int) -> dict:
     print(f"  {'─' * 56}")
 
     t_start = time.time()
+    calls_before = get_api_calls()
 
-    # Phase 1: Coder
+    # Phase 1: Coder (1 call)
     initial = coder(problem_id)
     print(f"    Coder       → {initial['score']:.2f}  "
           f"({initial['passed']}/{initial['total']})")
@@ -55,10 +56,11 @@ def integrate_one(problem_id: int) -> dict:
             "initial_score":    initial["score"],
             "final_score":      initial["score"],
             "phase_used":       "none",
+            "api_calls":        get_api_calls() - calls_before,
             "duration_seconds": time.time() - t_start,
         }
 
-    # Phase 2: Refiner or Retry
+    # Phase 2: Dynamic Complexity Routing — multi-block → Refiner, else → Retry
     has_blocks = len(BLOCK_MARKER.findall(initial["code"])) >= 2
 
     if has_blocks:
@@ -78,6 +80,7 @@ def integrate_one(problem_id: int) -> dict:
         "initial_score":    initial["score"],
         "final_score":      result["score"],
         "phase_used":       phase,
+        "api_calls":        get_api_calls() - calls_before,
         "duration_seconds": time.time() - t_start,
     }
 

@@ -16,6 +16,8 @@ import sys
 import json
 import time
 import pathlib
+import tempfile
+import subprocess
 import tracemalloc
 import importlib
 import traceback
@@ -155,6 +157,111 @@ def run_cases(problem_id: int) -> dict:
         "total":    total,
         "failures": failures,
     }
+
+
+def get_function_name(problem_id: int) -> str:
+    """Return the expected entry-point function name for a problem."""
+    if problem_id in _DISPATCH:
+        return _DISPATCH[problem_id]
+    fn_name = PROBLEMS[problem_id].get("function_name")
+    if not fn_name:
+        raise ValueError(f"Problem {problem_id} has no function_name in its metadata")
+    return fn_name
+
+
+def run_custom_cases(
+    code: str,
+    fn_name: str,
+    cases: list,
+    time_limit_ms: int = 2000,
+) -> dict:
+    """Run candidate Python code against synthetic/custom unit tests in a subprocess.
+
+    Used in Week 3 & Week 5 for the Weak Verifier (LLM-generated unit tests).
+    Each item in `cases` is a dict:
+        {"name": str, "args": list, "kwargs": dict, "expected": Any}
+    Returns the same summary shape as run_cases():
+        {"score", "passed", "total", "failures"}.
+    """
+    if not cases:
+        return {"score": 0.0, "passed": 0, "total": 0, "failures": []}
+
+    runner_script = (
+        "import json, sys, time, traceback\n"
+        "payload = json.loads(sys.stdin.read())\n"
+        "code, fn_name, cases, limit_ms = (\n"
+        "    payload['code'], payload['fn_name'], payload['cases'], payload['limit_ms']\n"
+        ")\n"
+        "ns = {}\n"
+        "try:\n"
+        "    exec(compile(code, '<candidate>', 'exec'), ns)\n"
+        "except Exception:\n"
+        "    print(json.dumps({\n"
+        "        'score': 0.0, 'passed': 0, 'total': len(cases),\n"
+        "        'failures': [{'case': 'compile', 'reason': 'RE', 'got': traceback.format_exc()[-500:]}]\n"
+        "    }))\n"
+        "    sys.exit(0)\n"
+        "fn = ns.get(fn_name)\n"
+        "if not callable(fn):\n"
+        "    print(json.dumps({\n"
+        "        'score': 0.0, 'passed': 0, 'total': len(cases),\n"
+        "        'failures': [{'case': 'lookup', 'reason': 'RE', 'got': f'Missing function {fn_name}'}]\n"
+        "    }))\n"
+        "    sys.exit(0)\n"
+        "passed, failures = 0, []\n"
+        "for i, tc in enumerate(cases, start=1):\n"
+        "    args = tc.get('args', [])\n"
+        "    kwargs = tc.get('kwargs', {})\n"
+        "    expected = tc.get('expected')\n"
+        "    t0 = time.perf_counter()\n"
+        "    try:\n"
+        "        got = fn(*args, **kwargs)\n"
+        "        elapsed_ms = (time.perf_counter() - t0) * 1000\n"
+        "        if got != expected:\n"
+        "            failures.append({'case': i, 'name': tc.get('name', f'case_{i}'), 'reason': 'WA', 'expected': repr(expected)[:120], 'got': repr(got)[:120]})\n"
+        "        elif elapsed_ms > limit_ms:\n"
+        "            failures.append({'case': i, 'name': tc.get('name', f'case_{i}'), 'reason': 'TLE', 'time_ms': round(elapsed_ms, 1), 'limit_ms': limit_ms})\n"
+        "        else:\n"
+        "            passed += 1\n"
+        "    except Exception:\n"
+        "        failures.append({'case': i, 'name': tc.get('name', f'case_{i}'), 'reason': 'RE', 'got': traceback.format_exc()[-400:]})\n"
+        "total = len(cases)\n"
+        "print(json.dumps({'score': round(passed / total, 2), 'passed': passed, 'total': total, 'failures': failures}))\n"
+    )
+
+    payload = json.dumps({
+        "code": code,
+        "fn_name": fn_name,
+        "cases": cases,
+        "limit_ms": time_limit_ms,
+    })
+    timeout_s = max(5, int((time_limit_ms / 1000) * len(cases)) + 5)
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-c", runner_script],
+                input=payload,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                cwd=tmpdir,
+            )
+            return json.loads(proc.stdout)
+        except subprocess.TimeoutExpired:
+            return {
+                "score": 0.0,
+                "passed": 0,
+                "total": len(cases),
+                "failures": [{"case": "all", "reason": "TLE", "got": "Subprocess timed out"}],
+            }
+        except Exception as exc:
+            return {
+                "score": 0.0,
+                "passed": 0,
+                "total": len(cases),
+                "failures": [{"case": "harness", "reason": "RE", "got": str(exc)}],
+            }
 
 
 if __name__ == "__main__":
