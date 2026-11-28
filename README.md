@@ -1,100 +1,111 @@
-# MLE-STAR Agentic Solver Framework
+# Agent Harness Bootcamp (MLE-STAR × CS329A)
 
-This repository contains the curriculum, starter code, and documentation for the 8-week Competitive Programming Track. The primary objective of this course is to build an autonomous, agentic pipeline that solves algorithmic challenges using Large Language Models (LLMs).
+Curriculum, starter code, and evaluation harness for an 8-week, beginner-friendly bootcamp where learners build an autonomous **AI agent harness** that writes, verifies, and refines Python solutions to competitive programming problems.
 
-The system reads a problem statement, generates a Python script, tests it against hidden test cases, parses the execution verdicts, and iteratively refines the code based on the failure logs.
-
-## Table of Contents
-
-* [Course Materials](#course-materials)
-* [Information for Educators](#information-for-educators)
-* [Information for Students](#information-for-students)
-* [Course Architecture](#course-architecture)
-* [Weekly Syllabus](#weekly-syllabus)
-* [Setup and Installation](#setup-and-installation)
+Built on the **MLE-STAR** (*Search and Targeted Refinement*, NeurIPS 2025) pipeline and designed as an accessible, no-prerequisites, hands-on on-ramp to the core inference-time ideas of **Stanford CS329A (*Self-Improving AI Agents*)**.
 
 ---
 
-## Course Materials
+## Repository Layout
 
-The following course files and presentations are available in this repository:
-
-* **Week 1:** [week01_FromScriptsToSystems.pdf](./presentations/week01_FromScriptsToSystems.pdf)
-* **Week 2:** [week02_FromStrategyToImplementation.pdf](./presentations/week02_FromStrategyToImplementation.pdf)
-* **Week 3:** [week03_RunningTheMachine.pdf](./presentations/week03_RunningTheMachine.pdf)
-* **Week 4:** [week04_Milestone1Coder.pdf](./presentations/week04_Milestone1Coder.pdf)
-* **Week 5:** [week05_Milestone2Benchmark.pdf](./presentations/week05_Milestone2Benchmark.pdf)
-* **Week 6:** [week06_Deck.pptx](./presentations/week06_Deck.pptx)
-* **Week 7:** [week07_Deck.pptx](./presentations/week07_Deck.pptx)
-* **Week 8:** [week08_PipelineEvaluation.pptx](./presentations/week08_PipelineEvaluation.pptx)
-
----
-
-## Information for Educators
-
-This curriculum shifts the focus of competitive programming away from rote algorithm memorization and toward system orchestration. It is designed to train students for Forward Deployed Engineer roles by teaching them how to build evaluation frameworks, design feedback loops, and debug production failures.
-
-**Grading and Evaluation:**
-Students are evaluated on a 200-point scale split across two deliverables:
-
-* **Live Presentation (100 pts):** A walkthrough of the system demonstrating one successful solve and one failure analysis.
-* **Repository README (100 pts):** Graded on reproducibility, clarity, and honest reporting of success rates against a held-out dataset. Overfitting to visible test cases is strictly monitored, and honest failure analysis is rewarded.
+```text
+.
+├── precourse/          # Python readiness check (readiness_check.py) + warm-up primer
+├── problemSet/         # Core agent harness: swappable LLM client, grader, pipeline, tests
+├── finalProblemsets/   # Held-out LiveCodeBench loader, dataset provenance, sample README
+├── presentations/      # Weekly slide decks (PDF / PPTX)
+├── weeks/              # Updated weekly lesson plans & speaker-ready slide scripts
+├── taster/             # Standalone 90-minute taster workshop & Colab demo notebook
+├── promo/              # Student/funder one-pagers and recruitment copy
+├── docs/               # Internal curriculum design, CS329A takeaways, and build plan
+├── .env.example        # Swappable LLM API configuration template
+└── requirements.txt    # Minimal, provider-agnostic Python dependencies
+```
 
 ---
 
-## Information for Students
+## Weekly Syllabus (Linear Pipeline)
 
-Your goal is to transform a simple prompt-response script into a robust, autonomous system. By the end of Week 8, your solver must be able to run independently from a clean clone and produce a verifiable integration report.
+Each week adds one stage of the harness in the order data flows through it, followed by a separate evaluation and demo session.
 
-The pipeline operates on four primary verdicts:
-
-| Verdict | Meaning | Action for the Loop |
+| Session | Stage | Core Focus |
 | --- | --- | --- |
-| **AC** | Accepted | All test cases passed; halt the loop. |
-| **WA** | Wrong Answer | Fix logic or correct output formatting. |
-| **TLE** | Time Limit Exceeded | Retain the approach but reduce time complexity. |
-| **RE** | Runtime Error | Handle the crashing edge case. |
+| **Pre-course** | **Readiness Check** | 9-function Python check ([precourse/readiness_check.py](precourse/readiness_check.py)) & warm-up primer ([precourse/PYTHON_PRIMER.md](precourse/PYTHON_PRIMER.md)). |
+| **Week 1** | **Intro & The Map** | Harness thesis (*same model, better system*), *"model is a sampler"* mental model, verification thesis (CS329A), and first live API call. |
+| **Week 2** | **Coder** | Reliable model calls via the swappable adapter ([problemSet/llm_client.py](problemSet/llm_client.py)), structured output, `DEBUG_MODE`, and zero-shot baseline (`coder()`). |
+| **Week 3** | **Benchmarker & Verifiers** | Safe execution (`AC / WA / TLE / MLE / RE` in [problemSet/run_cases.py](problemSet/run_cases.py)), Verifier Spectrum, and a Weak Verifier (`generate_unit_tests()`) with failure taxonomy. |
+| **Week 4** | **The Feedback Loop** | Constraint-aware verdict feedback (`build_feedback()`), capped retries (`retry_loop()`), and tracking improvements vs. zero regressions. |
+| **Week 5** | **Refiner I — Best-of-N** | Parallel sampling (`best_of_n()`), **LLM-as-a-Judge** (`llm_judge()`), Weak vs. Oracle verifiers, and **Accuracy vs. API Calls** cost efficiency. |
+| **Week 6** | **Refiner II — Targeted Ablation** | MLE-STAR block ablation (`refine()`): stub one code block at a time to locate bottlenecks and refine only the weak component. |
+| **Week 7** | **Assemble the Harness** | Wire all stages in [problemSet/integration_starter.py](problemSet/integration_starter.py) with **Dynamic Complexity Routing**, readable run traces, and peer-authored Problem 10. |
+| **Week 8** | **Where This Goes Next** | Frontier concepts (no new build): self-improvement flywheel (STaR/RL), evolutionary coding agents (AlphaEvolve), and tool-use / Deep Research agents. |
+| **Eval Session** | **Honest Eval & Demos** *(own date)* | Held-out LiveCodeBench evaluation across ≥3 runs (mean ± variance + API-call efficiency + honest failure analysis) and live walkthroughs. |
+
+### Slide Decks (`presentations/`)
+
+* **Week 1:** [week01_FromScriptsToSystems.pdf](presentations/week01_FromScriptsToSystems.pdf) *(updated outline in [weeks/WEEK01_SLIDES.md](weeks/WEEK01_SLIDES.md))*
+* **Week 2:** [week02_FromStrategyToImplementation.pdf](presentations/week02_FromStrategyToImplementation.pdf)
+* **Week 3:** [week03_RunningTheMachine.pdf](presentations/week03_RunningTheMachine.pdf)
+* **Week 4:** [week04_Milestone1Coder.pdf](presentations/week04_Milestone1Coder.pdf)
+* **Week 5:** [week05_Milestone2Benchmark.pdf](presentations/week05_Milestone2Benchmark.pdf)
+* **Week 6:** [week06_Deck.pptx](presentations/week06_Deck.pptx)
+* **Week 7:** [week07_Deck.pptx](presentations/week07_Deck.pptx)
+* **Week 8:** [week08_PipelineEvaluation.pptx](presentations/week08_PipelineEvaluation.pptx)
 
 ---
 
-## Course Architecture
+## Quickstart
 
-The framework is built across four major milestones. Each component passes typed results to the next, ensuring the system remains composable.
+### 1. Run the offline self-test (no API key or extra packages needed)
 
-* **Milestone 1: Coder**
-Injects the problem statement into a prompt template and extracts the generated Python code utilizing standard fencing.
-* **Milestone 2: Benchmarker**
-Executes the generated code in a subprocess against hidden cases with strict time limits. It branches the LLM feedback dynamically based on the exact failure type.
-* **Milestone 3: Refiner**
-Performs an ablation study by systematically stubbing marked code blocks to find bottlenecks. It then prompts the LLM for variants of the targeted block, splicing the best-performing variant back into the solution.
-* **Milestone 4: Integration**
-Wires the Coder, Benchmarker, and Refiner together. It outputs a comprehensive, self-contained run report detailing initial scores, final scores, and the specific phase that improved the result.
+```bash
+python problemSet/test_harness.py
+```
+
+### 2. Configure your swappable LLM API
+
+All pipeline code routes through [problemSet/llm_client.py](problemSet/llm_client.py) using Python's standard library (`urllib`), so you can plug in any OpenAI-compatible provider (Groq, OpenRouter, Together, OpenAI, local Ollama) or Google AI Studio without changing course code:
+
+```bash
+cp .env.example .env
+# Edit .env with your provider, base URL, API key, and model
+```
+
+### 3. Install optional packages (for held-out LiveCodeBench & Week 5 plots)
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the integration pipeline
+
+```bash
+# Starter version (fill in the 3 TODOs in Week 7)
+python problemSet/integration_starter.py
+
+# Complete reference pipeline
+python problemSet/integration_advanced.py
+```
+
+*(Tip: set `DEBUG_MODE = True` in [problemSet/pipeline.py](problemSet/pipeline.py) while iterating to run only the 3-problem `DEBUG_SUITE` and preserve API quotas.)*
+
+For the held-out LiveCodeBench dataset instructions, see [finalProblemsets/DATASET.md](finalProblemsets/DATASET.md) and the exemplar deliverable in [finalProblemsets/sampleREADME.md](finalProblemsets/sampleREADME.md).
 
 ---
 
-## Weekly Syllabus
+## Assessment Philosophy
 
-| Week | Topic | Core Focus |
-| --- | --- | --- |
-| **1** | From Scripts to Systems | Building the Orchestrator loop and understanding sub-agent architecture. |
-| **2** | Strategy to Implementation | Test-Driven Development and forcing structured output from the LLM. |
-| **3** | Running the Machine | Establishing score-driven retries and injecting failure messages into subsequent prompts. |
-| **4** | Milestone 1: Coder | Running the generation pipeline end-to-end on unseen problems. |
-| **5** | Milestone 2: Benchmarker | Building the evaluation harness to categorize runtime and logic failures. |
-| **6** | Milestone 3: Refiner | Implementing block-level ablation to optimize specific components of the code without regenerating the entire script. |
-| **7** | Milestone 4: Integration | Composing all components to run autonomously and output a final integration report. |
-| **8** | Demo Preparation | Stress-testing the loop against held-out cases, finalizing repository documentation, and presenting the findings[cite: 2]. |
+Evaluated pass/fail on a 200-point structure at the separate Eval & Presentations session:
+
+* **Live Walkthrough (100 pts):** Demo one successful solve and one honest failure analysis.
+* **Repository & Write-up (100 pts):** Reproducible from a clean clone, clear system config, variance across ≥3 held-out runs, and truthful reporting (overfitting to visible test cases is explicitly checked; honest failure analysis is rewarded).
 
 ---
 
-## Setup and Installation
+## Curriculum & Planning Docs
 
-Follow these steps to configure the environment and run the pipeline locally.
-
-1. Clone the repository and navigate to the project root directory.
-2. Install the required dependencies using `pip install -r requirements.txt`.
-3. Download and cache the problem dataset by running `python data/filter.py --download`.
-4. Set your environment variables for offline execution to prevent HuggingFace timeout errors: `export HF_DATASETS_OFFLINE=1` and `export HF_HUB_OFFLINE=1`.
-5. Export your required LLM API keys based on your chosen model.
-6. Execute the solver on a single problem to view the verbose logs: `python solve.py --problem data/samples/example.json --verbose`.
-7. Run the full batch evaluation to generate your final metrics: `python eval.py --split held_out --out results/held_out.json`.
+For instructors and collaborators, see [docs/](docs/):
+* [docs/COURSE_AT_A_GLANCE.md](docs/COURSE_AT_A_GLANCE.md) — current codebase inventory and edit map
+* [docs/COURSE_REDESIGN_2026.md](docs/COURSE_REDESIGN_2026.md) — full redesign rationale and locked decisions
+* [docs/CS329A_TAKEAWAYS.md](docs/CS329A_TAKEAWAYS.md) — Stanford CS329A Fall 2025 analysis and integration map
+* [docs/INTERNAL_BUILD_PLAN.md](docs/INTERNAL_BUILD_PLAN.md) — owners, milestones, and master checklist

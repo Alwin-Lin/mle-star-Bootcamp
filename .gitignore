@@ -1,11 +1,24 @@
-# Runtime artifacts written by the pipeline to the code dir
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Runtime artifacts written by the pipeline to problemSet/
 solution.py
 integration_report.json
 integration_report.txt
 
-# Python bytecode
+# Python & virtual environments
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
 
 # Large datasets — download from Hugging Face, don't commit (see
 # finalProblemsets/DATASET.md). GitHub rejects files over 100 MB.

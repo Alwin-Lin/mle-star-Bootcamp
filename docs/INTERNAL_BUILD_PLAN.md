@@ -245,11 +245,11 @@ Grouped by workstream. `[ ]` = open, `[~]` = in progress, `[x]` = done. Add owne
 
 ## 10. Where things live
 
-- **This plan:** `INTERNAL_BUILD_PLAN.md` (repo root)
-- **Full redesign rationale + outline:** `COURSE_REDESIGN_2026.md`
-- **CS329A takeaways memo:** `CS329A_TAKEAWAYS.md`
+- **This plan:** `docs/INTERNAL_BUILD_PLAN.md`
+- **Full redesign rationale + outline:** `docs/COURSE_REDESIGN_2026.md`
+- **CS329A takeaways memo:** `docs/CS329A_TAKEAWAYS.md`
 - **Near-term deliverable — taster workshop:** `taster/` (facilitator guide, demo notebook, slides outline, participant one-pager)
-- **Current-state + file-by-file edit plan:** `COURSE_AT_A_GLANCE.md`
+- **Current-state + file-by-file edit plan:** `docs/COURSE_AT_A_GLANCE.md`
 - **Pre-course readiness check + primer:** `precourse/`
 - **External copy:** `promo/`
 - **Existing course assets:** `presentations/`, `problemSet/`, `finalProblemsets/`

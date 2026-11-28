@@ -89,4 +89,4 @@ Target ~90 min. New/changed slides marked ★.
 
 ---
 
-*Fits into: `COURSE_AT_A_GLANCE.md` (whole-course map), `COURSE_REDESIGN_2026.md` (rationale). Multi-agent lands in Week 7 per those docs.*
+*Fits into: `docs/COURSE_AT_A_GLANCE.md` (whole-course map), `docs/COURSE_REDESIGN_2026.md` (rationale). Multi-agent lands in Week 7 per those docs.*
