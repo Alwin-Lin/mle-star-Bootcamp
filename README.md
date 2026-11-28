@@ -104,7 +104,8 @@ Evaluated pass/fail on a 200-point structure at the separate Eval & Presentation
 
 ## Curriculum & Planning Docs
 
-For instructors and collaborators, see [docs/](docs/):
+For instructors, TAs, and collaborators, see [docs/](docs/):
+* [docs/TA_GUIDE.md](docs/TA_GUIDE.md) — **start here if you are TAing** (15-min onboarding, week-by-week playbook, troubleshooting, grading guide)
 * [docs/COURSE_AT_A_GLANCE.md](docs/COURSE_AT_A_GLANCE.md) — current codebase inventory and edit map
 * [docs/COURSE_REDESIGN_2026.md](docs/COURSE_REDESIGN_2026.md) — full redesign rationale and locked decisions
 * [docs/CS329A_TAKEAWAYS.md](docs/CS329A_TAKEAWAYS.md) — Stanford CS329A Fall 2025 analysis and integration map
